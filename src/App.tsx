@@ -8,6 +8,7 @@ import Grid from './components/Grid'
 import Button from './components/Button'
 import ThemeToggle from './components/ThemeToggle'
 import SizeSelector from './components/SizeSelector'
+import Rules from './components/Rules'
 
 function App() {
   const { darkTheme, setDarkTheme } = useTheme()
@@ -16,6 +17,7 @@ function App() {
   return (
     <>
       <ThemeToggle darkTheme={darkTheme} onToggle={setDarkTheme} />
+      <Rules />
       <div className='app'>
         <h1>
           <span className="logo" aria-hidden="true" dangerouslySetInnerHTML={{ __html: logoImage }} />

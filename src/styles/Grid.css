@@ -58,17 +58,55 @@
   font-size: var(--text-2xl);
 }
 
+/* Ghost left at the origin while its cell is being dragged */
 .cell.dragging {
-  opacity: 0;
+  opacity: 0.3;
 }
 
-/* DragOverlay sizes its wrapper to the dragged cell, so the overlay fills it */
+/* The cell the dragged one will swap with lifts up */
+.cell.drop-target {
+  z-index: 1;
+  transform: scale(1.12);
+  box-shadow: 0 0.375rem 1rem rgba(0, 0, 0, 0.35);
+  border-radius: var(--radius-s);
+}
+
+/*
+ * DragOverlay sizes its wrapper to the dragged cell. The carried cell is drawn smaller
+ * so the lifted target under the pointer stays visible around it.
+ */
 .drag-overlay {
   width: 100%;
   height: 100%;
+  transform: scale(0.7);
   border-radius: var(--radius-s);
-  box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.4);
   cursor: grabbing;
+}
+
+/* Both cells of a swap land with a short settle */
+.cell.settling {
+  z-index: 1;
+  animation: cell-settle 0.25s ease-out;
+}
+
+@keyframes cell-settle {
+  from {
+    transform: scale(1.12);
+    box-shadow: 0 0.375rem 1rem rgba(0, 0, 0, 0.35);
+  }
+  to {
+    transform: scale(1);
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell,
+  .cell.settling {
+    transition: none;
+    animation: none;
+  }
 }
 
 @media (max-width: 480px) {

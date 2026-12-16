@@ -6,12 +6,13 @@ interface CellProps {
   isAnchor: boolean
   isSelected?: boolean
   isDragging?: boolean
+  isSettling?: boolean
   col: number
   row: number
   onClick?: () => void
 }
 
-function Cell({ color, isAnchor, isSelected, isDragging, col, row, onClick }: CellProps) {
+function Cell({ color, isAnchor, isSelected, isDragging, isSettling, col, row, onClick }: CellProps) {
   const id = `cell-${col}-${row}`
 
   const { setNodeRef: setDraggableRef, listeners, attributes } = useDraggable({
@@ -20,7 +21,7 @@ function Cell({ color, isAnchor, isSelected, isDragging, col, row, onClick }: Ce
     data: { col, row, color },
   })
 
-  const { setNodeRef: setDroppableRef } = useDroppable({
+  const { setNodeRef: setDroppableRef, isOver } = useDroppable({
     id,
     disabled: isAnchor,
     data: { col, row },
@@ -31,6 +32,8 @@ function Cell({ color, isAnchor, isSelected, isDragging, col, row, onClick }: Ce
     isAnchor ? "anchor" : "interactive",
     isSelected ? "selected" : "",
     isDragging ? "dragging" : "",
+    isOver && !isDragging ? "drop-target" : "",
+    isSettling ? "settling" : "",
   ].filter(Boolean).join(" ")
 
   return (

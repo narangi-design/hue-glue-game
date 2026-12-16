@@ -11,7 +11,7 @@ import SizeSelector from './components/SizeSelector'
 
 function App() {
   const { darkTheme, setDarkTheme } = useTheme()
-  const { handleNewGame, gridSize, setGridSize, currentGrid, selectedCell, handleCellClick, swapCells, gameState } = useGame()
+  const { handleNewGame, gridSize, setGridSize, currentGrid, selectedCell, handleCellClick, clearSelection, swapCells, gameState } = useGame()
 
   return (
     <>
@@ -26,6 +26,7 @@ function App() {
           selectedCell={selectedCell}
           onCellClick={handleCellClick}
           onCellSwap={swapCells}
+          onDragStart={clearSelection}
           win={gameState === 'won'}
         />
         <div className='controls'>

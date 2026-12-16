@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import useGame from './useGame'
-import { saveGame } from '../utils/level'
+import { saveGame, loadGame, compareGrids } from '../utils/level'
 import { generateGrid } from '../utils/grid-generator'
 
 beforeEach(() => {
@@ -10,9 +10,15 @@ beforeEach(() => {
 })
 
 describe('useGame', () => {
-  it('starts in idle state', () => {
+  it('starts a shuffled game at the saved size when nothing is saved', () => {
+    localStorage.setItem('hue-glue-grid-size', '6')
     const { result } = renderHook(() => useGame())
-    expect(result.current.gameState).toBe('idle')
+    expect(result.current.gameState).toBe('playing')
+    expect(result.current.currentGrid.length).toBe(6)
+
+    const saved = loadGame()
+    expect(saved).not.toBeNull()
+    expect(compareGrids(saved!.currentGridState, result.current.currentGrid)).toBe(true)
   })
 
   it('transitions to playing after handleNewGame', () => {
@@ -21,11 +27,25 @@ describe('useGame', () => {
     expect(result.current.gameState).toBe('playing')
   })
 
-  it('swapCells is a no-op when idle', () => {
+  it('swapCells is a no-op when the saved game is already won', () => {
+    const grid = generateGrid(4, 4)
+    saveGame(grid, grid)
     const { result } = renderHook(() => useGame())
     const gridBefore = result.current.currentGrid
-    act(() => result.current.swapCells(0, 0, 1, 1))
+    act(() => result.current.swapCells(1, 1, 2, 2))
     expect(result.current.currentGrid).toBe(gridBefore)
+  })
+
+  it('clearSelection drops the selected cell', () => {
+    const { result } = renderHook(() => useGame())
+    const { r, c } = result.current.currentGrid
+      .flatMap((row, r) => row.map((cell, c) => ({ r, c, isAnchor: cell.isAnchor })))
+      .find(x => !x.isAnchor)!
+
+    act(() => result.current.handleCellClick(c, r))
+    expect(result.current.selectedCell).not.toBeNull()
+    act(() => result.current.clearSelection())
+    expect(result.current.selectedCell).toBeNull()
   })
 
   it('swapCells exchanges colors of two non-anchor cells', () => {
@@ -86,11 +106,21 @@ describe('useGame', () => {
     expect(localStorage.getItem('hue-glue-grid-size')).toBe('10')
   })
 
-  it('restores playing state from a saved game on mount', () => {
+  it('restores playing state from an unsolved saved game on mount', () => {
+    const grid = generateGrid(4, 4)
+    const shuffled = grid.map(row => [...row])
+    ;[shuffled[1][1], shuffled[2][2]] = [shuffled[2][2], shuffled[1][1]]
+    saveGame(grid, shuffled)
+    const { result } = renderHook(() => useGame())
+    expect(result.current.gameState).toBe('playing')
+    expect(compareGrids(result.current.currentGrid, shuffled)).toBe(true)
+  })
+
+  it('restores won state from a solved saved game on mount', () => {
     const grid = generateGrid(4, 4)
     saveGame(grid, grid)
     const { result } = renderHook(() => useGame())
-    expect(result.current.gameState).toBe('playing')
+    expect(result.current.gameState).toBe('won')
   })
 
   it('swapCells with the same source and target is a color no-op', () => {

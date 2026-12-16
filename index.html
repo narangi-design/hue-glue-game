@@ -7,6 +7,14 @@
     <meta name="description" content="Drag, drop, and swap colors to solve the puzzle. A relaxing color-matching game for desktop and mobile." />
     <meta name="theme-color" content="#E8E4D9" />
 
+    <!-- Apply a saved theme choice before first paint; without one, CSS follows the system theme -->
+    <script>
+      try {
+        var savedTheme = localStorage.getItem('darkTheme')
+        if (savedTheme !== null) document.documentElement.classList.add(savedTheme === 'true' ? 'dark' : 'light')
+      } catch (e) {}
+    </script>
+
     <!-- Favicon -->
     <link rel="icon" href="/hue-glue-game/favicon.ico" />
 

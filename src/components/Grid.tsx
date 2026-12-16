@@ -14,6 +14,7 @@ interface GridProps {
   win?: boolean
   onCellClick?: (col: number, row: number) => void
   onCellSwap?: (fromCol: number, fromRow: number, toCol: number, toRow: number) => void
+  onDragStart?: () => void
 }
 
 interface ActiveCell {
@@ -22,7 +23,7 @@ interface ActiveCell {
   color: Color
 }
 
-function Grid({ cells, selectedCell, win, onCellClick, onCellSwap }: GridProps) {
+function Grid({ cells, selectedCell, win, onCellClick, onCellSwap, onDragStart }: GridProps) {
   const cols = cells?.[0]?.length || 0
   const [activeCell, setActiveCell] = useState<ActiveCell | null>(null)
   const mouseSensor = useSensor(MouseSensor, { activationConstraint: { distance: 5 } })
@@ -36,6 +37,7 @@ function Grid({ cells, selectedCell, win, onCellClick, onCellSwap }: GridProps) 
   const handleDragStart = (event: DragStartEvent) => {
     const { col, row, color } = event.active.data.current as { col: number; row: number; color: Color }
     setActiveCell({ col, row, color })
+    onDragStart?.()
   }
 
   const handleDragEnd = (event: DragEndEvent) => {

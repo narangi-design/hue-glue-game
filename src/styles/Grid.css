@@ -3,8 +3,7 @@
   overflow: visible;
   grid-template-columns: repeat(var(--cols), 1fr);
   padding: var(--space-xs);
-  margin: var(--space-l) auto;
-  width: min(90vw, 90vh, 500px);
+  width: var(--grid-size, min(90vw, 90vh, 500px));
   max-width: 100%;
   background-color: var(--grid-bg);
   border-radius: var(--radius-m);
@@ -18,6 +17,7 @@
 }
 
 .cell {
+  position: relative;
   transition: transform 0.1s ease, box-shadow 0.1s ease;
   aspect-ratio: 1;
   user-select: none;
@@ -26,18 +26,26 @@
 
 .cell.interactive {
   cursor: pointer;
+  /* Let dnd-kit handle touch drags instead of the page scrolling */
+  touch-action: none;
 }
 
 @media (hover: hover) {
   .cell.interactive:hover {
-    box-shadow: inset 0 0 0 0.1rem rgba(255, 255, 255, 0.7);
-    border-radius: var(--radius-s);
+    box-shadow: inset 0 0 0 0.125rem rgba(255, 255, 255, 0.8);
   }
 }
 
-
-.cell.selected {
-  box-shadow: inset 0 0 0 0.1rem rgba(255, 255, 255, 0.7);
+/* A white ring inside a dark ring stays visible on both light and dark cells */
+.cell.selected,
+.cell.selected:hover {
+  z-index: 1;
+  transform: scale(1.08);
+  box-shadow:
+    inset 0 0 0 0.1875rem #fff,
+    inset 0 0 0 0.3125rem rgba(0, 0, 0, 0.45),
+    0 0.25rem 0.75rem rgba(0, 0, 0, 0.3);
+  border-radius: var(--radius-s);
 }
 
 .cell.anchor {
@@ -54,17 +62,16 @@
   opacity: 0;
 }
 
+/* DragOverlay sizes its wrapper to the dragged cell, so the overlay fills it */
 .drag-overlay {
-  width: 3rem;
-  height: 3rem;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-s);
+  box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.35);
+  cursor: grabbing;
 }
 
 @media (max-width: 480px) {
-  .grid {
-    width: 95vw;
-    margin: 0 auto;
-  }
-
   .cell {
     aspect-ratio: 0.8;
   }

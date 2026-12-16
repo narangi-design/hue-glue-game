@@ -32,9 +32,22 @@
   transition: all 0.2s ease;
 }
 
+/* Invisible larger tap area around the small bullet */
+.toggle-item::before {
+  content: "";
+  position: absolute;
+  inset: -0.75rem;
+  border-radius: 50%;
+}
+
 @media (hover: hover) {
   .toggle-item:hover {
     border-color: var(--color-primary);
+    background-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-background));
+  }
+
+  .toggle-item[data-state="on"]:hover {
+    background-color: var(--color-primary);
   }
 }
 

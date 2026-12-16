@@ -68,12 +68,15 @@ body {
   line-height: 1.5;
   color: var(--text-primary);
   background-color: var(--color-background);
-  height: 100vh;
-  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
+}
+
+/* Fills the page so .app can center itself with margin: auto (stays scrollable when taller than the screen) */
+#root {
+  flex: 1;
+  display: flex;
 }
 
 h1 {

@@ -33,10 +33,10 @@ function App() {
           <SizeSelector value={gridSize} onChange={setGridSize} />
           <Button onClick={handleNewGame}>New Game</Button>
         </div>
+        <a className="repo-link" href="https://github.com/narangi-design/hue-glue-game" target="_blank" rel="noopener noreferrer">
+          GitHub
+        </a>
       </div>
-      <a className="repo-link" href="https://github.com/narangi-design/hue-glue-game" target="_blank" rel="noopener noreferrer">
-        GitHub
-      </a>
     </>
   )
 }

@@ -24,6 +24,12 @@ export default function useTheme() {
   useEffect(() => {
     document.documentElement.classList.remove('dark', 'light')
     document.documentElement.classList.add(darkTheme ? 'dark' : 'light')
+
+    // Browser UI color (mobile address bar) follows the chosen theme, not only the system one
+    const background = getComputedStyle(document.documentElement).getPropertyValue('--color-background').trim()
+    if (background) {
+      document.querySelectorAll('meta[name="theme-color"]').forEach(meta => meta.setAttribute('content', background))
+    }
   }, [darkTheme])
 
   const setDarkTheme = (dark: boolean) => {

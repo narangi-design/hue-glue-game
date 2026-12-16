@@ -1,6 +1,22 @@
 import Color from "./color-class"
 import Grid from "./grid"
 import CellModel from "./cell-model"
+import { generateCornerColors, blendCorners, ambiguity, neighbourStep, minNeighbourStep } from "./palette"
+import { MIN_AMBIGUITY, MAX_GENERATION_ATTEMPTS } from "./constants"
+
+// Regenerates until no two distant cells are easy to confuse and adjacent cells are far enough
+// apart to tell; keeps the try closest to both limits otherwise
+function generateColors(rows: number, cols: number): Color[][] {
+    const stepFloor = minNeighbourStep(rows, cols)
+    let best: { colors: Color[][]; score: number } | null = null
+    for (let attempt = 0; attempt < MAX_GENERATION_ATTEMPTS; attempt++) {
+        const colors = blendCorners(generateCornerColors(), rows, cols)
+        const score = Math.min(ambiguity(colors) / MIN_AMBIGUITY, neighbourStep(colors) / stepFloor)
+        if (score >= 1) return colors
+        if (!best || score > best.score) best = { colors, score }
+    }
+    return best!.colors
+}
 
 export function generateGrid(rows: number, cols: number): CellModel[][] {
     if (!Number.isInteger(rows) || !Number.isInteger(cols) || rows <= 0 || cols <= 0) {
@@ -8,13 +24,11 @@ export function generateGrid(rows: number, cols: number): CellModel[][] {
     }
 
     const grid = new Grid(rows, cols)
-    const [topleft, topright, bottomleft, bottomright] = Color.generateCornerColors(grid.corners.length)
+    const colors = generateColors(rows, cols)
 
     for (let row = 0; row < rows; row++) {
         for (let col = 0; col < cols; col++) {
-            const tx = cols > 1 ? col / (cols - 1) : 0
-            const ty = rows > 1 ? row / (rows - 1) : 0
-            grid.cells[row][col].color = Color.bilerp(topleft, topright, bottomleft, bottomright, tx, ty)
+            grid.cells[row][col].color = colors[row][col]
         }
     }
 

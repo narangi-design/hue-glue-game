@@ -18,43 +18,6 @@ describe('Color.equals', () => {
   })
 })
 
-describe('Color.lerp', () => {
-  it('returns left color at t=0', () => {
-    const result = Color.lerp(new Color(0, 0, 0), new Color(1, 1, 1), 0)
-    expect(result.equals(new Color(0, 0, 0))).toBe(true)
-  })
-  it('returns right color at t=1', () => {
-    const result = Color.lerp(new Color(0, 0, 0), new Color(1, 1, 1), 1)
-    expect(result.equals(new Color(1, 1, 1))).toBe(true)
-  })
-  it('interpolates channels at t=0.5', () => {
-    const result = Color.lerp(new Color(0, 0, 0), new Color(1, 1, 1), 0.5)
-    expect(result.l).toBeCloseTo(0.5)
-    expect(result.a).toBeCloseTo(0.5)
-    expect(result.b).toBeCloseTo(0.5)
-  })
-})
-
-describe('Color.bilerp', () => {
-  it('returns the same color when all corners are equal', () => {
-    const c = new Color(0.5, 0.1, 0.2)
-    const result = Color.bilerp(c, c, c, c, 0.3, 0.7)
-    expect(result.l).toBeCloseTo(0.5)
-    expect(result.a).toBeCloseTo(0.1)
-    expect(result.b).toBeCloseTo(0.2)
-  })
-  it('returns top-left at (tx=0, ty=0)', () => {
-    const tl = new Color(1, 0, 0)
-    const result = Color.bilerp(tl, new Color(0, 0, 0), new Color(0, 0, 0), new Color(0, 0, 0), 0, 0)
-    expect(result.equals(tl)).toBe(true)
-  })
-  it('returns bottom-right at (tx=1, ty=1)', () => {
-    const br = new Color(0, 0.5, 0.5)
-    const result = Color.bilerp(new Color(0, 0, 0), new Color(0, 0, 0), new Color(0, 0, 0), br, 1, 1)
-    expect(result.equals(br)).toBe(true)
-  })
-})
-
 describe('Color.fromOklch', () => {
   it('converts hue 0° correctly (a=chroma, b≈0)', () => {
     const c = Color.fromOklch(0.6, 0.1, 0)
@@ -70,31 +33,39 @@ describe('Color.fromOklch', () => {
   })
 })
 
-describe('Color.generateCornerColors', () => {
-  it('returns the requested number of colors', () => {
-    expect(Color.generateCornerColors(4)).toHaveLength(4)
+describe('Color sRGB conversion', () => {
+  it('maps white and black to Oklab L=1 and L=0', () => {
+    expect(Color.fromSrgb([1, 1, 1]).l).toBeCloseTo(1, 3)
+    expect(Color.fromSrgb([0, 0, 0]).l).toBeCloseTo(0, 3)
   })
-  it('all colors have valid lightness (0–1)', () => {
-    Color.generateCornerColors(4).forEach(c => {
-      expect(c.l).toBeGreaterThan(0)
-      expect(c.l).toBeLessThan(1)
-    })
+  it('round-trips an in-gamut color', () => {
+    const rgb = Color.fromSrgb([0.8, 0.3, 0.1]).toSrgb()
+    expect(rgb[0]).toBeCloseTo(0.8, 4)
+    expect(rgb[1]).toBeCloseTo(0.3, 4)
+    expect(rgb[2]).toBeCloseTo(0.1, 4)
   })
-  it('returns empty array for count 0', () => {
-    expect(Color.generateCornerColors(0)).toHaveLength(0)
+  it('detects out-of-gamut colors', () => {
+    expect(Color.fromOklch(0.6, 0.05, 200).isInSrgbGamut()).toBe(true)
+    expect(Color.fromOklch(0.6, 0.4, 200).isInSrgbGamut()).toBe(false)
   })
 })
 
-describe('Color.bilerp corner positions', () => {
-  const tl = new Color(1, 0, 0)
-  const tr = new Color(0, 1, 0)
-  const bl = new Color(0, 0, 1)
-  const br = new Color(0.5, 0.5, 0.5)
-
-  it('returns top-right at (tx=1, ty=0)', () => {
-    expect(Color.bilerp(tl, tr, bl, br, 1, 0).equals(tr)).toBe(true)
+describe('Color.maxChroma', () => {
+  it('returns a chroma that is in gamut while slightly more is not', () => {
+    for (const hue of [0, 90, 200, 270]) {
+      const max = Color.maxChroma(0.6, hue)
+      expect(Color.fromOklch(0.6, max, hue).isInSrgbGamut()).toBe(true)
+      expect(Color.fromOklch(0.6, max + 0.01, hue).isInSrgbGamut()).toBe(false)
+    }
   })
-  it('returns bottom-left at (tx=0, ty=1)', () => {
-    expect(Color.bilerp(tl, tr, bl, br, 0, 1).equals(bl)).toBe(true)
+})
+
+describe('Color.cuspLightness', () => {
+  it('puts yellow light and blue dark', () => {
+    expect(Color.cuspLightness(110)).toBeGreaterThan(0.85)
+    expect(Color.cuspLightness(265)).toBeLessThan(0.55)
+  })
+  it('treats hues modulo 360', () => {
+    expect(Color.cuspLightness(-90)).toBe(Color.cuspLightness(270))
   })
 })

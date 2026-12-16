@@ -38,33 +38,32 @@ export default function useGame() {
   const swapCells = (fromCol: number, fromRow: number, toCol: number, toRow: number) => {
     if (gameState !== 'playing') return
 
-    setCurrentGrid(prev => {
-      const colorA = prev[fromRow][fromCol].color
-      const colorB = prev[toRow][toCol].color
+    const colorA = currentGrid[fromRow][fromCol].color
+    const colorB = currentGrid[toRow][toCol].color
 
-      const newCells = prev.map((row, i) =>
-        row.map((cell, j) => {
-          if (i === fromRow && j === fromCol) {
-            const newCell = new CellModel(cell.isAnchor)
-            newCell.color = colorB
-            return newCell
-          }
-          if (i === toRow && j === toCol) {
-            const newCell = new CellModel(cell.isAnchor)
-            newCell.color = colorA
-            return newCell
-          }
-          return cell
-        })
-      )
-      if (targetGrid.length > 0) {
-        saveGame(targetGrid, newCells)
-        if (compareGrids(newCells, targetGrid)) {
-          setGameState('won')
+    const newCells = currentGrid.map((row, i) =>
+      row.map((cell, j) => {
+        if (i === fromRow && j === fromCol) {
+          const newCell = new CellModel(cell.isAnchor)
+          newCell.color = colorB
+          return newCell
         }
+        if (i === toRow && j === toCol) {
+          const newCell = new CellModel(cell.isAnchor)
+          newCell.color = colorA
+          return newCell
+        }
+        return cell
+      })
+    )
+    setCurrentGrid(newCells)
+
+    if (targetGrid.length > 0) {
+      saveGame(targetGrid, newCells)
+      if (compareGrids(newCells, targetGrid)) {
+        setGameState('won')
       }
-      return newCells
-    })
+    }
   }
 
   const handleCellClick = (col: number, row: number) => {

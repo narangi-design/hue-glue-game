@@ -1,5 +1,3 @@
-import { Jsonizer } from "@badcafe/jsonizer"
-
 import CellModel from "./cell-model"
 import Color from "./color-class"
 
@@ -10,21 +8,15 @@ export interface SavedGame {
     currentGridState: CellModel[][]
 }
 
-const cellReviver = {
-    '.': ({ isAnchor, color }: { isAnchor: boolean; color: Color }) => {
-        const cell = new CellModel(isAnchor)
-        cell.color = color
-        return cell
-    },
-    color: {
-        '.': ({ l, a, b }: { l: number; a: number; b: number }) => new Color(l, a, b)
-    }
-}
+type StoredCell = { isAnchor: boolean; color: { l: number; a: number; b: number } }
 
-const savedGameReviver = Jsonizer.reviver<SavedGame>({
-    initialGridState: { '*': { '*': cellReviver } },
-    currentGridState: { '*': { '*': cellReviver } }
-})
+function reviveGrid(rows: StoredCell[][]): CellModel[][] {
+    return rows.map(row => row.map(({ isAnchor, color }) => {
+        const cell = new CellModel(isAnchor)
+        cell.color = new Color(color.l, color.a, color.b)
+        return cell
+    }))
+}
 
 export function saveGame(initialGridState: CellModel[][], currentGridState: CellModel[][]): void {
     const saved: SavedGame = {
@@ -39,7 +31,11 @@ export function loadGame(): SavedGame | null {
     if (!saved) return null
 
     try {
-        return JSON.parse(saved, savedGameReviver)
+        const parsed = JSON.parse(saved)
+        return {
+            initialGridState: reviveGrid(parsed.initialGridState),
+            currentGridState: reviveGrid(parsed.currentGridState),
+        }
     } catch {
         return null
     }

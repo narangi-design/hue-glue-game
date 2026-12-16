@@ -32,7 +32,7 @@ export function shuffleGrid(grid: CellModel[][]): CellModel[][] {
     const colors: Color[] = []
     for (let row = 0; row < rows; row++) {
         for (let col = 0; col < cols; col++) {
-            if (!grid[row][col].isAnchor && grid[row][col].color) {
+            if (!grid[row][col].isAnchor) {
                 colors.push(grid[row][col].color)
             }
         }

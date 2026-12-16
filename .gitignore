@@ -27,4 +27,3 @@ dist-ssr
 rundev.ps1
 vite.config.js
 src/utils/test.js
-.gitignore

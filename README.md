@@ -18,5 +18,5 @@ A color puzzle game where you rearrange shuffled cells on a grid to restore a sm
 - **Vite** + **React 19** + **TypeScript**
 - **@dnd-kit/core** for drag-and-drop with mouse and touch sensors
 - **@radix-ui/react-toggle** and **@radix-ui/react-toggle-group** for accessible toggle components
-- **@badcafe/jsonizer** for serializing class instances (Color, CellModel) to localStorage
+- Game state (Color, CellModel) serialized to localStorage as plain JSON
 - Color math: RGB distance, brightness, linear and bilinear interpolation, hue shifting

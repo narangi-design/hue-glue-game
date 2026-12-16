@@ -14,10 +14,6 @@ export default class Grid {
         this.cells = Grid.makeGrid(rows, cols)
     }
 
-    getCell(cellIndex: { row: number; col: number }) {
-        return this.cells[cellIndex.row][cellIndex.col]
-    }
-
     static makeGrid(rows: number, cols: number): CellModel[][] {
         return Array.from({ length: rows }, () =>
             Array.from({ length: cols }, () => new CellModel())
